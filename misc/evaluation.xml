@@ -1,0 +1,11 @@
+<evaluation>
+	<evaldata type="victini" front="800" back="600"/>
+	<evaldata type="minezumi" front="80" back="50"/>
+	<evaldata type="enbuoh" front="135" back="100"/>
+	<evaldata type="zoroark" front="95" back="60"/>
+	<evaldata type="jaroda" front="115" back="70"/>
+	<evaldata type="daikenki" front="115" back="70"/>
+	<evaldata type="zekrom" front="165" back="100"/>
+	<evaldata type="reshiram" front="180" back="100"/>
+	<evaldata type="status" shell="400" attack="0" defence="0" depth="1" legendin="120" select="1" ck_move="false" ck_search="false" ck_powprov="false" powprov="30"/>
+</evaluation>

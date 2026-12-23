@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256">
+    <rect x="10" y="10" fill="#00ccff" width="236" height="236" rx="36" ry="36"/>
+    <rect x="32" y="32" fill="white" width="192" height="192" rx="27" ry="27"/>
+    <image href="meowth.png" x="64" y="48" width="128" height="128"/>
+    <text x="128" y="206" font-size="18pt" fill="#00ccff" text-anchor="middle" dominant-baseline="auto" font-family="Inter" font-weight="bold">Meowth</text>
+    <text x="206" y="176" text-anchor="end" fill="#00ccff" font-size="36pt" font-family="Inter" font-weight="bold">90</text>
+</svg>

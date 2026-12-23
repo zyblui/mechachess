@@ -1,0 +1,964 @@
+class EvalData {
+    public static FRONT = 0;
+    public static BACK = 1;
+    public static SHELL = 2;
+    public static ATTACK = 3;
+    public static DEFENCE = 4;
+    public static DEPTH = 5;
+    public static LEGEND_IN = 6;
+    public static SELECT = 7;
+    public static CK_MOVE = 8;
+    public static CK_SEARCH = 9;
+    public static CK_POWPROV = 10;
+    public static POWPROV = 11;
+    public aStatus: any[] = [];
+    public name: string = "";
+    public type: number = 0;
+    public EvalData() {
+        this.type = -1;
+        this.name = "";
+        this.aStatus = new Array();
+    }
+    public get powprov(): number {
+        return this.aStatus[EvalData.POWPROV];
+    }
+    public get depth(): number {
+        return this.aStatus[EvalData.DEPTH];
+    }
+    public set depth(param1: number) {
+        this.aStatus[EvalData.DEPTH] = param1;
+    }
+    public set powprov(param1: number) {
+        this.aStatus[EvalData.POWPROV] = param1;
+    }
+    public set back(param1: number) {
+        this.aStatus[EvalData.BACK] = param1;
+    }
+    public get ck_move(): boolean {
+        return this.aStatus[EvalData.CK_MOVE];
+    }
+    public set attack(param1: number) {
+        this.aStatus[EvalData.ATTACK] = param1;
+    }
+    public set front(param1: number) {
+        this.aStatus[EvalData.FRONT] = param1;
+    }
+    public set ck_powprov(param1: Boolean) {
+        this.aStatus[EvalData.CK_POWPROV] = param1;
+    }
+    public set ck_move(param1: Boolean) {
+        this.aStatus[EvalData.CK_MOVE] = param1;
+    }
+    public get legendIn(): number {
+        return this.aStatus[EvalData.LEGEND_IN];
+    }
+    public get defence(): number {
+        return this.aStatus[EvalData.DEFENCE];
+    }
+    public set shell(param1: number) {
+        this.aStatus[EvalData.SHELL] = param1;
+    }
+    public set legendIn(param1: number) {
+        this.aStatus[EvalData.LEGEND_IN] = param1;
+    }
+    public get back(): number {
+        return this.aStatus[EvalData.BACK];
+    }
+    public get front(): number {
+        return this.aStatus[EvalData.FRONT];
+    }
+    public get ck_powprov(): Boolean {
+        return this.aStatus[EvalData.CK_POWPROV];
+    }
+    public get ck_search(): Boolean {
+        return this.aStatus[EvalData.CK_SEARCH];
+    }
+    public set defence(param1: number) {
+        this.aStatus[EvalData.DEFENCE] = param1;
+    }
+    public get shell(): number {
+        return this.aStatus[EvalData.SHELL];
+    }
+    public set select(param1: number) {
+        this.aStatus[EvalData.SELECT] = param1;
+    }
+    public get select(): number {
+        return this.aStatus[EvalData.SELECT];
+    }
+    public set ck_search(param1: Boolean) {
+        this.aStatus[EvalData.CK_SEARCH] = param1;
+    }
+}
+class EvalDataMgr {
+    private m_xml: any;
+    private m_aEvalData: any[];
+    private m_bLoad: boolean;
+    private m_loader: URLLoader;
+    public EvalDataMgr() {
+        this.m_loader = new URLLoader();
+        var _loc1_: URLRequest = new URLRequest("evaluation.xml");
+        this.m_loader.addEventListener(Event.COMPLETE, this._completeLoad);
+        this.m_loader.load(_loc1_);
+        this.m_bLoad = false;
+    }
+
+    public getData(param1: number): EvalData {
+        var _loc2_: EvalData = null;
+        for (_loc2_ in this.m_aEvalData) {
+            if (param1 == _loc2_.type) {
+                return _loc2_;
+            }
+        }
+        return null;
+    }
+
+    protected _completeLoad(param1: Event): void {
+        this.m_xml = XML(this.m_loader.data);
+        this._loadData();
+        this.m_loader.removeEventListener(Event.COMPLETE, this._completeLoad);
+    }
+
+    protected _loadData(): void {
+        var _loc4_: Object | null = null;
+        var _loc5_: EvalData | null = null;
+        var _loc6_: string | null = null;
+        var _loc7_: any = undefined;
+        var _loc8_: number = 0;
+        this.m_aEvalData = new Array();
+        var _loc1_: XMLList = this.m_xml.children();
+        var _loc2_: any = _loc1_.length();
+        var _loc3_: number = 0;
+        while (_loc3_ < _loc1_.length()) {
+            _loc4_ = this.m_xml.children()[_loc3_];
+            _loc5_ = new EvalData();
+            _loc6_ = _loc4_.type;
+            if (_loc6_ == "status") {
+                _loc5_.name = "status";
+                _loc5_.shell = Number(_loc4_.shell);
+                _loc5_.attack = Number(_loc4_.attack);
+                _loc5_.defence = Number(_loc4_.defence);
+                _loc5_.depth = Number(_loc4_.depth);
+                _loc5_.legendIn = Number(_loc4_.legendIn);
+                _loc5_.select = Number(_loc4_.select);
+                _loc5_.ck_move = _loc4_.ck_move == "true";
+                _loc5_.ck_search = _loc4_.ck_search == "true";
+                _loc5_.ck_powprov = _loc4_.ck_powprov == "true";
+                _loc5_.powprov = Number(_loc4_.powprov);
+                _loc5_.type = Evaluation.EVA_STATUS;
+            }
+            else {
+                _loc7_ = PieceMgr.aName;
+                _loc8_ = PieceMgr.PIECE_TYPE_START;
+                while (_loc8_ < PieceMgr.PIECE_TYPE_MAX) {
+                    if (_loc7_[_loc8_] == _loc6_) {
+                        _loc5_.type = _loc8_;
+                        _loc5_.name = _loc7_[_loc8_];
+                        _loc5_.front = Number(_loc4_.front);
+                        _loc5_.back = Number(_loc4_.back);
+                        break;
+                    }
+                    _loc8_++;
+                }
+            }
+            this.m_aEvalData.push(_loc5_);
+            _loc3_++;
+        }
+        this.m_bLoad = true;
+    }
+}
+class PieceMgr {
+    public static PIECE_TYPE_START = 0;
+    public static EGG_VICTINI = 0;
+    public static NRM_ENBUOH = 1;
+    public static NRM_MINEZUMI = 2;
+    public static NRM_DAIKENKI = 3;
+    public static NRM_JARODA = 4;
+    public static NRM_ZOROARK = 5;
+    public static LEG_ZEKROM = 6;
+    public static LEG_RESHIRAM = 7;
+    public static PIECE_TYPE_MAX = 8;
+    public static aName = ["victini", "enbuoh", "minezumi", "daikenki", "jaroda", "zoroark", "zekrom", "reshiram"];
+    public static createPiece(param1: String, param2: number, param3: number, param4: number, param5: number): Piece {
+        var _loc6_: Piece = null;
+        switch (param1) {
+            case "victini":
+                _loc6_ = new PieceVictini();
+                _loc6_.type = PieceMgr.EGG_VICTINI;
+                break;
+            case "enbuoh":
+                _loc6_ = new PieceEnbuoh();
+                _loc6_.type = PieceMgr.NRM_ENBUOH;
+                break;
+            case "minezumi":
+                _loc6_ = new PieceMinezumi();
+                _loc6_.type = PieceMgr.NRM_MINEZUMI;
+                break;
+            case "daikenki":
+                _loc6_ = new PieceDaikenki();
+                _loc6_.type = PieceMgr.NRM_DAIKENKI;
+                break;
+            case "jaroda":
+                _loc6_ = new PieceJaroda();
+                _loc6_.type = PieceMgr.NRM_JARODA;
+                break;
+            case "zoroark":
+                _loc6_ = new PieceZoroark();
+                _loc6_.type = PieceMgr.NRM_ZOROARK;
+                break;
+            case "zekrom":
+                _loc6_ = new PieceZekrom();
+                _loc6_.type = PieceMgr.LEG_ZEKROM;
+                break;
+            case "reshiram":
+                _loc6_ = new PieceReshiram();
+                _loc6_.type = PieceMgr.LEG_RESHIRAM;
+                break;
+            case "cheat":
+                _loc6_ = new PieceCheat();
+                _loc6_.type = PieceMgr.NRM_ENBUOH;
+        }
+        if (_loc6_ != null) {
+            _loc6_.SetPanel(param2, param3);
+            _loc6_.SetSpawnGraveyardNum(param4);
+            _loc6_.SetField(param5);
+        }
+        return _loc6_;
+    }
+}
+class PieceCheat extends Piece {
+
+    public PieceCheat(param1: Boolean = true) {
+        super(param1);
+        m_name = "enbuoh";
+        m_hp = 500;
+        m_nextHp = 500;
+    }
+
+    override public initMove(): void {
+        super.initMove();
+        m_move[dirU] = PieceCheat.moveInfinite;
+        m_move[dirUL] = PieceCheat.moveInfinite;
+        m_move[dirUR] = PieceCheat.moveInfinite;
+        m_move[dirL] = PieceCheat.moveInfinite;
+        m_move[dirR] = PieceCheat.moveInfinite;
+        m_move[dirD] = PieceCheat.moveInfinite;
+        m_move[dirDL] = PieceCheat.moveInfinite;
+        m_move[dirDR] = PieceCheat.moveInfinite;
+        setMoveArray();
+    }
+
+    override public dead(): Piece {
+        setMoveArray();
+        return super.dead();
+    }
+}
+class Piece extends LoadSwfMovieClip {
+    public static moveNone = 0;
+    public static moveOne = 1;
+    public static moveTwo = 2;
+    public static moveInfinite = 99;
+    public static selectOff = 0;
+    public static selectNone = 1;
+    public static selectCursor = 2;
+    public static selectSolid = 3;
+    public static selectDark = 4;
+    public static selectHelp = 5;
+    public static sideFront = 0;
+    public static sideBack = 1;
+    public static sizeSmall = 0;
+    public static sizeLarge = 1;
+    public static sizeEgg = 2;
+    public static sizeEggShell = 3;
+    public static dirStart = 0;
+    public static dirU = 0;
+    public static dirUL = 1;
+    public static dirUR = 2;
+    public static dirNone = 3;
+    public static dirL = 4;
+    public static dirR = 5;
+    public static dirD = 6;
+    public static dirDL = 7;
+    public static dirDR = 8;
+    public static dirMax = 9;
+    public static scaleNormal = false;
+    public static scaleSmall = true;
+    public static defaultScale = 1;
+    public static downScale = defaultScale * 0.7;
+    protected m_egg_count:number;
+
+    protected m_select:number;
+
+    protected m_posX:number;
+
+    protected m_posY:number;
+
+    protected m_hp:number;
+
+    protected m_name: String;
+
+    protected m_anime: MoveAnime;
+
+    protected m_aMoveIdx: Array;
+
+    protected m_animeScale: MoveAnime;
+
+    protected m_funcOver: Function;
+
+    protected m_button: ButtonPiece;
+
+    protected m_bUse: Boolean;
+
+    protected m_bEggShell: Boolean;
+
+    protected m_move: Array;
+
+    protected m_bDragStart: Boolean = false;
+
+    protected m_bButton: Boolean;
+
+    protected m_dragPt: Point = new Point();
+
+    protected m_nextHp:number;
+
+    protected m_Field:number;
+
+    protected m_size:number;
+
+    protected m_bDead: Boolean;
+
+    protected m_nSpawnGraveyardNum:number;
+
+    protected m_hash: String;
+
+    protected m_animeTurn: MoveAnime;
+
+    protected m_bReganarate: Boolean;
+
+    protected m_type:number;
+
+    protected m_bPanel: Boolean;
+
+    protected m_funcClick: Function;
+
+    protected m_funcDragStart: Function;
+
+    protected m_funcDragEnd: Function;
+
+    protected m_bDisp: Boolean;
+
+    protected m_side:number;
+
+    protected m_changeMc: Piece = null;
+
+    public Piece(param1: Boolean = true) {
+        super();
+        if (param1) {
+            LoadSwf("piece.swf");
+        }
+        this.initMove();
+        this.m_side = sideFront;
+        this.m_size = sizeSmall;
+        this.m_egg_count = 0;
+        this.m_nSpawnGraveyardNum = 0;
+        this.m_bPanel = false;
+        this.m_bDead = false;
+        this.m_bUse = false;
+        this.m_bEggShell = false;
+        this.m_bDisp = true;
+        scaleX = defaultScale;
+        scaleY = defaultScale;
+        cacheAsBitmap = true;
+    }
+
+    public initMove(): void {
+        this.m_move = new Array();
+        var _loc1_ = 0;
+        while (_loc1_ < dirMax) {
+            this.m_move[_loc1_] = int(moveNone);
+            _loc1_++;
+        }
+        this.m_aMoveIdx = new Array();
+    }
+
+    public set size(param1:number): void {
+        this.m_size = param1;
+    }
+
+    protected _cbFieldTypeImage(param1: Event): void {
+        if (this.m_changeMc) {
+            this._changeFieldTypeImage(this.m_changeMc);
+            this.m_changeMc = null;
+            removeEventListener(Event.FRAME_CONSTRUCTED, this._cbFieldTypeImage);
+        }
+    }
+
+    public release(): void {
+        this.ResetPanel();
+        if (parent != null) {
+            parent.removeChild(this);
+        }
+        this.m_button = null;
+        this.m_anime = null;
+        this.m_animeScale = null;
+        this.m_animeTurn = null;
+        this.m_move = null;
+        this.m_aMoveIdx = null;
+    }
+
+    public set posX(param1:number): void {
+        this.m_posX = param1;
+    }
+
+    public setUseLoop(param1: Boolean): void {
+    }
+
+    public set posY(param1:number): void {
+        this.m_posY = param1;
+    }
+
+    public setName(param1: String) {
+        this.m_name = param1;
+    }
+
+    public get hp():number {
+        if (this.m_side == sideBack) {
+            return this.m_nextHp;
+        }
+        return this.m_hp;
+    }
+
+    public get size():number {
+        return this.m_size;
+    }
+
+    public isLegendUseStart(): Boolean {
+        return false;
+    }
+
+    public regenerateEnd(): void {
+        this.m_bReganarate = false;
+    }
+
+    public ResetPanel(): void {
+        this.m_bPanel = false;
+        this.ResetEventListener();
+    }
+
+    public isAttack(): Boolean {
+        return true;
+    }
+
+    public isMove(): Boolean {
+        return this.m_anime != null || this.m_animeTurn != null;
+    }
+
+    public getName(): String {
+        return this.m_name;
+    }
+
+    public setDisp(param1: Boolean): void {
+        this.m_bDisp = param1;
+    }
+
+    protected _changeFieldTypeImage(param1: Piece): void {
+        var _loc5_:number = 0;
+        this.m_changeMc = null;
+        var _loc2_: MovieClip = param1.m_lpMovieClip;
+        var _loc3_: MovieClip = _loc2_.getChildByName("piece") as MovieClip;
+        var _loc4_: MovieClip = null;
+        if (_loc3_ == null) {
+            _loc5_ = 0;
+            while (_loc5_ < this.m_changeMc.numChildren) {
+                _loc3_ = _loc2_.getChildAt(_loc5_) as MovieClip;
+                if (Boolean(_loc3_) && _loc3_.image != null) {
+                    _loc4_ = _loc3_.image;
+                }
+                _loc5_++;
+            }
+        }
+        else if (_loc3_.image != null) {
+            _loc4_ = _loc3_.image;
+        }
+        else {
+            this.m_changeMc = param1;
+            addEventListener(Event.RENDER, this._changeFieldTypeImageFunc);
+            stage.invalidate();
+        }
+        if (_loc4_ != null && param1.m_Field == comDefine.ENEMY) {
+            _loc4_.gotoAndStop("type2");
+        }
+    }
+
+    public isEggPiece(): Boolean {
+        return false;
+    }
+
+    public changeScaleMode(param1: Boolean, param2: Number = 0.7): void {
+        var _loc3_: Number = NaN;
+        if (param1) {
+            _loc3_ = param2;
+        }
+        else {
+            _loc3_ = defaultScale;
+        }
+        this.startScaleAnime(_loc3_);
+    }
+
+    public SetSpawnGraveyardNum(param1:number): void {
+        this.m_nSpawnGraveyardNum = param1;
+    }
+
+    public stopMoveAnime(): void {
+        this._endMoveAnime(null);
+    }
+
+    private function _turnEndFunc(param1: Object): void {
+        this.m_animeTurn = null;
+    }
+
+    public get type():number {
+        return this.m_type;
+    }
+
+    public startScaleAnime(param1: Number): void {
+        if (this.m_animeScale != null) {
+            this.m_animeScale.stop();
+            this.m_animeScale = null;
+        }
+        if (this.m_bDisp) {
+            this.m_animeScale = MoveAnimeMgr.getInstance().createMove();
+            this.m_animeScale.addMove(new Move(this, "scaleX", scaleX, param1, 16, Move.ANIME_OUT));
+            this.m_animeScale.addMove(new Move(this, "scaleY", scaleY, param1, 16, Move.ANIME_OUT));
+            this.m_animeScale.start();
+            this.m_animeScale.setEndCallback(this._endScaleAnime);
+        }
+    }
+
+    public SetEventListener(param1: Function, param2: Function, param3: Function, param4: Function): void {
+        if (this.m_funcClick == null) {
+            this.m_funcDragStart = param2;
+            this.m_funcDragEnd = param3;
+            this.m_funcOver = param4;
+            this.m_funcClick = param1;
+            addEventListener(MouseEvent.MOUSE_DOWN, this._dragMouse);
+            addEventListener(MouseEvent.MOUSE_UP, this._dropMouse);
+            addEventListener(MouseEvent.MOUSE_MOVE, this._dragMove);
+            this.m_button = new ButtonPiece(m_lpMovieClip.mouseMc, this._clickMouse, this._onMouse);
+            ButtonMgr.getInstance().addButton(this.m_button);
+            this.m_bButton = true;
+        }
+    }
+
+    public get side():number {
+        return this.m_side;
+    }
+
+    public isReverse(): Boolean {
+        return this.m_side == sideBack;
+    }
+
+    protected _dragMouse(param1: MouseEvent): void {
+        if (this.m_bButton) {
+            this.m_bDragStart = true;
+            this.m_dragPt.x = param1.stageX;
+            this.m_dragPt.y = param1.stageY;
+        }
+    }
+
+    public Spawn(param1: Boolean): void {
+    }
+
+    public GetField():number {
+        return this.m_Field;
+    }
+
+    protected _endMoveAnime(param1: Object): void {
+        if (this.m_anime != null) {
+            if (this.isDead() == false) {
+                comDefine.addChild(this, comDefine.PRI_PIECE);
+            }
+            this.m_anime = null;
+        }
+    }
+
+    public undoDead(): Boolean {
+        if (this.m_bDead == true) {
+            this.m_bDead = false;
+            this.setSide(sideBack);
+            return true;
+        }
+        this.initMove();
+        this.setSide(sideFront);
+        return false;
+    }
+
+    public dead(): Piece {
+        var _loc1_: Piece = null;
+        if (this.m_side == sideBack) {
+            this.m_bPanel = false;
+            this.m_bDead = true;
+            _loc1_ = this;
+            if (this.m_button != null) {
+                this.m_button.enable(false);
+            }
+        }
+        else {
+            this.m_side = sideBack;
+            if (this.m_bDisp) {
+                SoundManager.m_lpInstance.PlaySe(SeList.SE_PIECE_REVERSE);
+                this.m_animeTurn = MoveAnimeMgr.getInstance().createMove();
+                this.m_animeTurn.addMove(new Move(m_lpMovieClip, "scaleX", 1, 0, 8));
+                this.m_animeTurn.start();
+                this.m_animeTurn.setEndCallback(this._turnAnimeFunc);
+            }
+        }
+        return _loc1_;
+    }
+
+    public set type(param1:number): void {
+        this.m_type = param1;
+    }
+
+    public copy(param1: Piece): void {
+        this.setEggCount(param1.getEggCount());
+        if (param1.isReverse()) {
+            this.dead();
+        }
+        this.type = param1.type;
+        if (param1.isDead()) {
+            this.m_bDead = true;
+        }
+        this.SetSpawnGraveyardNum(param1.GetSpawnGraveyardNum());
+        this.posX = param1.posX;
+        this.posY = param1.posY;
+        this.SetField(param1.GetField());
+    }
+
+    protected _dropMouse(param1: MouseEvent): void {
+        if (this.m_bButton) {
+            this.m_funcDragEnd();
+            this.m_bDragStart = false;
+        }
+    }
+
+    public isEggShell(): Boolean {
+        return this.m_bEggShell;
+    }
+
+    public ResetEventListener(): void {
+        if (this.m_funcClick != null) {
+            this.m_funcDragStart = null;
+            this.m_funcDragEnd = null;
+            this.m_funcOver = null;
+            this.m_funcClick = null;
+            removeEventListener(MouseEvent.MOUSE_DOWN, this._dragMouse);
+            removeEventListener(MouseEvent.MOUSE_UP, this._dropMouse);
+            removeEventListener(MouseEvent.MOUSE_MOVE, this._dragMove);
+            ButtonMgr.getInstance().delButton(this.m_button);
+            this.m_bButton = false;
+        }
+    }
+
+    public getEggCount():number {
+        return this.m_egg_count;
+    }
+
+    public get posX():number {
+        return this.m_posX;
+    }
+
+    public get posY():number {
+        return this.m_posY;
+    }
+
+    protected _endScaleAnime(param1: Object): void {
+        if (this.m_animeScale != null) {
+            this.m_animeScale = null;
+        }
+    }
+
+    public mouseEnable(param1: Boolean): void {
+        this.m_bButton = param1;
+    }
+
+    private function _turnAnimeFunc(param1: Object): void {
+        this.m_animeTurn = MoveAnimeMgr.getInstance().createMove();
+        this.m_animeTurn.addMove(new Move(m_lpMovieClip, "scaleX", 0, 1, 8));
+        this.m_animeTurn.start();
+        this.m_animeTurn.setEndCallback(this._turnEndFunc);
+        this.setSide(this.m_side);
+    }
+
+    public changeImage(param1: String) {
+        if (param1 == null) {
+            param1 = this.m_name;
+        }
+        if (this.m_bDisp) {
+            m_lpMovieClip.gotoAndStop(param1);
+            this.m_button.setMc(m_lpMovieClip.mouseMc);
+            this._setFieldTypeImage(this);
+        }
+    }
+
+    public setEggCount(param1:number): void {
+        this.m_egg_count = param1;
+    }
+
+    public setHash(): void {
+        var _loc1_:number = 0;
+        if (this.posX == -1) {
+            _loc1_ = 1;
+        }
+        if (this.isDead()) {
+            _loc1_ = 2;
+        }
+        else if (this.isReverse()) {
+            _loc1_ = 3;
+        }
+        else if (this.isEggShell()) {
+            _loc1_ = this.m_egg_count + 4;
+        }
+        if (this.posX != -1 && this.posY != -1) {
+            this.m_hash = this.posX.toString() + this.posY.toString();
+        }
+        else {
+            this.m_hash = "99";
+        }
+        this.m_hash += _loc1_.toString();
+    }
+
+    public getHash(): String {
+        return this.m_hash;
+    }
+
+    protected _clickMouse(param1: Point): void {
+        if (this.m_bButton) {
+            this.m_funcClick(this);
+        }
+    }
+
+    public get mode():number {
+        return this.m_select;
+    }
+
+    public releaseAnime(): void {
+        this._endMoveAnime(null);
+        this._endScaleAnime(null);
+    }
+
+    public isDead(): Boolean {
+        return this.m_bDead;
+    }
+
+    protected _dragMove(param1: MouseEvent): void {
+        if (this.m_bButton && this.m_bDragStart) {
+            if (this.m_dragPt.x != param1.stageX || this.m_dragPt.y != param1.stageY) {
+                this.m_funcDragStart(this);
+                this.m_bDragStart = false;
+            }
+        }
+    }
+
+    protected _getEggCountLabel(param1:number): String {
+        if (this.m_bEggShell) {
+            switch (param1) {
+                case 0:
+                    return "egg";
+                case 1:
+                    return "egg2";
+                case 2:
+                    return "egg3";
+            }
+        }
+        return this.getName();
+    }
+
+    public setMoveArray(): void {
+        var _loc1_ = this.move;
+        this.m_aMoveIdx.splice(0);
+        var _loc2_:number = dirStart;
+        while (_loc2_ < dirMax) {
+            if (_loc1_[_loc2_] != moveNone) {
+                this.m_aMoveIdx.push(_loc2_);
+            }
+            _loc2_++;
+        }
+    }
+
+    protected _onMouse(param1: Point): void {
+        if (this.m_bButton) {
+            Mouse.cursor = MouseCursor.HAND;
+            this.m_funcOver(this);
+        }
+    }
+
+    public getMoveIndex(): Array {
+        return this.m_aMoveIdx;
+    }
+
+    public GetSpawnGraveyardNum():number {
+        return this.m_nSpawnGraveyardNum;
+    }
+
+    public isSelect(): Boolean {
+        return this.m_select > selectNone;
+    }
+
+    public get move(): Array {
+        var _loc1_: Array = null;
+        if (this.m_Field == comDefine.ENEMY) {
+            _loc1_ = new Array();
+            _loc1_.push(this.m_move[dirD]);
+            _loc1_.push(this.m_move[dirDR]);
+            _loc1_.push(this.m_move[dirDL]);
+            _loc1_.push(this.m_move[dirNone]);
+            _loc1_.push(this.m_move[dirR]);
+            _loc1_.push(this.m_move[dirL]);
+            _loc1_.push(this.m_move[dirU]);
+            _loc1_.push(this.m_move[dirUR]);
+            _loc1_.push(this.m_move[dirUL]);
+            return _loc1_;
+        }
+        return this.m_move;
+    }
+
+    public regenerateHash(param1: String): void {
+        this.m_bReganarate = true;
+        this.posX = int(param1.substr(0, 1));
+        this.posY = int(param1.substr(1, 1));
+        var _loc2_:number = int(param1.substr(2, 1));
+        var _loc3_ = 0;
+        this.changeScaleMode(Piece.scaleNormal);
+        this.m_side = sideFront;
+        this.m_bDead = false;
+        _loc3_ = 0;
+        this.initMove();
+        switch (_loc2_) {
+            case 1:
+                this.posX = -1;
+                this.posY = -1;
+                break;
+            case 2:
+                this.m_bDead = true;
+                break;
+            case 3:
+                if (this.isEggPiece() == true) {
+                    this.m_side = sideBack;
+                    _loc3_ = 3;
+                }
+                else {
+                    this.dead();
+                }
+                break;
+            case 4:
+                _loc3_ = 0;
+                break;
+            case 5:
+                _loc3_ = 1;
+                break;
+            case 6:
+                _loc3_ = 2;
+                break;
+            case 0:
+            case 7:
+                if (this.isEggPiece() == true) {
+                    _loc3_ = 3;
+                }
+        }
+        this.setSide(this.m_side);
+        this.setEggCount(_loc3_);
+        this.ResetPanel();
+    }
+
+    public isLegend(): Boolean {
+        return this.m_nSpawnGraveyardNum != 0;
+    }
+
+    public SetField(param1:number): void {
+        this.m_Field = param1;
+        this.setMoveArray();
+        this._setFieldTypeImage(this);
+    }
+
+    public isOnPanel(): Boolean {
+        return this.m_bPanel;
+    }
+
+    public SetPanel(param1:number, param2:number): void {
+        this.m_posX = param1;
+        this.m_posY = param2;
+        if (this.m_posX != -1 && this.m_posY != -1) {
+            this.m_bPanel = true;
+            Panel.setPosition(this, this.m_posX, this.m_posY);
+            if (this.isLegend()) {
+                x += Panel.sizeX / 2;
+                y += Panel.sizeY / 2;
+            }
+        }
+        this._setFieldTypeImage(this);
+    }
+
+    public SetUse(param1: Boolean): void {
+        this.m_bUse = param1;
+    }
+
+    public setDead(): void {
+        this.ResetEventListener();
+        this.setSide(sideBack);
+        this.m_bPanel = false;
+        this.m_bDead = true;
+    }
+
+    public isSelectEnable(): Boolean {
+        return this.m_select != selectOff;
+    }
+
+    protected _changeFieldTypeImageFunc(param1: Event): void {
+        removeEventListener(Event.RENDER, this._changeFieldTypeImageFunc);
+        if (this.m_changeMc) {
+            this._changeFieldTypeImage(this.m_changeMc);
+        }
+    }
+
+    public select(param1:number) {
+        var _loc2_: Boolean = false;
+        if (this.m_select == param1) {
+            return;
+        }
+        if (this.m_bDisp) {
+            _loc2_ = true;
+            if (parent != null) {
+                parent.addChild(this);
+            }
+            m_lpMovieClip.filters = null;
+            m_lpMovieClip.scaleX = 1;
+            m_lpMovieClip.scaleY = 1;
+            switch (param1) {
+                case Piece.selectOff:
+                case Piece.selectDark:
+                    _loc2_ = false;
+                    break;
+                case Piece.selectNone:
+                    _loc2_ = false;
+                    break;
+                case Piece.selectCursor:
+                    m_lpMovieClip.scaleX = 1.2;
+                    m_lpMovieClip.scaleY = 1.2;
+                    break;
+                case Piece.selectHelp:
+                    m_lpMovieClip.frame.gotoAndStop("Tutorial");
+            }
+            if (m_lpMovieClip.frame) {
+                m_lpMovieClip.frame.visible = _loc2_;
+            }
+            if (this.m_button != null && this.m_bDead == false) {
+                this.m_button.enable(true);
+            }
+        }
+        this.m_select = param1;
+    }
+
+    public isUse(): Boolean {
+        return this.m_bUse;
+    }
+}

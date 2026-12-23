@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mechachess</title>
+    <link rel="stylesheet" href="mecha-ui/mecha-ui.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="game" class="game">
+        <div class="desk-container">
+            <div class="desk">
+                <div class="top">
+                    <div class="cost-and-legend cost-and-legend-left">
+                        <div class="cost-area">
+                            <div class="cost-area-content">
+                                <div class="cost-icon"></div>
+                                <div class="cost-number gote-cost-number">0</div>
+                            </div>
+                        </div>
+                        <div class="legend-area">
+                            <div class="slot-large"></div>
+                            <div class="slot-large"></div>
+                        </div>
+                    </div>
+                    <div class="board-container">
+                        <div class="board">
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                            <div class="grid white"></div>
+                            <div class="grid gray"></div>
+                        </div>
+                    </div>
+                    <div class="cost-and-legend cost-and-legend-right">
+                        <div class="legend-area">
+                            <div class="slot-large"></div>
+                            <div class="slot-large"></div>
+                        </div>
+                        <div class="cost-area">
+                            <div class="cost-area-content">
+                                <div class="cost-icon"></div>
+                                <div class="cost-number sente-cost-number">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pieces"></div>
+                </div>
+                <div class="card-area">
+                    <div class="timer p2-timer">
+                        <div class="name">Gote</div>
+                        <div class="time">0:00</div>
+                    </div>
+                    <div class="card-container">
+                        <div class="card-slot"></div>
+                        <div class="card-slot"></div>
+                        <div class="card-slot"></div>
+                        <div class="card-slot"></div>
+                        <div class="card-slot"></div>
+                        <div class="card-slot"></div>
+                        <div class="card-slot"></div>
+                        <div class="cards"></div>
+                    </div>
+                    <div class="timer p1-timer">
+                        <div class="name">Sente</div>
+                        <div class="time">0:00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="side">
+            <div class="tab-group">
+                <button class="tab selected" data-for="setup">Setup</button>
+                <button class="tab" data-for="analysis">Analysis</button>
+                <button class="tab" data-for="annotate">Annotate</button>
+                <button class="tab" data-for="info">Info</button>
+                <button class="tab" data-for="settings">Settings</button>
+            </div>
+            <div class="settings side-section">
+                <div class="tab-content show" data-for="setup">
+                    <div class="wrap table" data-cols="2">
+                        <button class="reset">Reset all</button>
+                        <label>
+                            <div class="button">Import PGN</div>
+                            <input type="file" accept=".pgn" class="import-pgn">
+                        </label>
+                    </div>
+                    <div class="wrap">
+                        FEN
+                        <input type="text" class="fen">
+                    </div>
+                    <div class="wrap table" data-cols="2">
+                        <div>
+                            <div class="middle">Player to move</div>
+                        </div>
+                        <div>
+                            <select class="player-to-move">
+                                <option selected value="sente">Sente</option>
+                                <option value="gote">Gote</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="wrap">
+                        Plus Power Cards remaining
+                        <div class="table" data-cols="4">
+                            <button class="place-card" data-for="0">0</button>
+                            <button class="place-card" data-for="20">20</button>
+                            <button class="place-card" data-for="30">30</button>
+                            <button class="place-card" data-for="40">40</button>
+                        </div>
+                    </div>
+                    <div class="wrap">
+                        Piece placement
+                        <div class="table" data-cols="7">
+                            <button class="place-piece" data-for="E1">Egg</button>
+                            <button class="place-piece" data-for="T">Tgp</button>
+                            <button class="place-piece" data-for="P">Pkc</button>
+                            <button class="place-piece" data-for="M">Mgk</button>
+                            <button class="place-piece" data-for="N">Mth</button>
+                            <button class="place-piece" data-for="V">Vns</button>
+                            <button class="place-piece" data-for="C">Crz</button>
+                            <button class="place-piece" data-for="E2">+Eg</button>
+                            <button class="place-piece" data-for="Td">+Tg</button>
+                            <button class="place-piece" data-for="Pd">+Pk</button>
+                            <button class="place-piece" data-for="Md">Grd</button>
+                            <button class="place-piece" data-for="Nd">+Mt</button>
+                            <button class="place-piece" data-for="Vd">+Vn</button>
+                            <button class="place-piece" data-for="Cd">+Cr</button>
+                            <button class="place-piece" data-for="E3">++E</button>
+                            <button class="place-piece" data-for="L">Lga</button>
+                            <button class="place-piece" data-for="Ld">+Lg</button>
+                            <button class="place-piece" data-for="H">Hoo</button>
+                            <button class="place-piece" data-for="Hd">+Ho</button>
+                            <button class="place-piece" data-for="">Del</button>
+                            <button class="place-piece" data-for="mov">Mov</button>
+                            <button class="place-piece" data-for="e1">egg</button>
+                            <button class="place-piece" data-for="t">tgp</button>
+                            <button class="place-piece" data-for="p">pkc</button>
+                            <button class="place-piece" data-for="m">mgk</button>
+                            <button class="place-piece" data-for="n">mth</button>
+                            <button class="place-piece" data-for="v">vns</button>
+                            <button class="place-piece" data-for="c">crz</button>
+                            <button class="place-piece" data-for="e2">+eg</button>
+                            <button class="place-piece" data-for="td">+tg</button>
+                            <button class="place-piece" data-for="pd">+pk</button>
+                            <button class="place-piece" data-for="md">grd</button>
+                            <button class="place-piece" data-for="nd">+mt</button>
+                            <button class="place-piece" data-for="vd">+vn</button>
+                            <button class="place-piece" data-for="cd">+cr</button>
+                            <button class="place-piece" data-for="e3">++e</button>
+                            <button class="place-piece" data-for="l">lga</button>
+                            <button class="place-piece" data-for="ld">+lg</button>
+                            <button class="place-piece" data-for="h">hoo</button>
+                            <button class="place-piece" data-for="hd">+ho</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-content" data-for="analysis">
+                    <div class="analysis-result">
+                        <div>0 nodes</div>
+                        <div>(Analysis result will appear here...)</div>
+                    </div>
+                    <label>
+                        <div class="wrap">
+                            <input type="checkbox">
+                            Practice session
+                        </div>
+                    </label>
+                    <div class="wrap">
+                        <button>Start game</button>
+                        <div class="dim">Use this to allow the engine to make the first move when it is the engine's
+                            turn.</div>
+                    </div>
+                    <div class="wrap">
+                        <div class="table" data-cols="2">
+                            <div>
+                                <div class="middle">Engine role</div>
+                            </div>
+                            <div>
+                                <select class="engine-role">
+                                    <option value="sente">Sente</option>
+                                    <option value="gote">Gote</option>
+                                    <option selected value="">Idle</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="dim">
+                            This option only takes effect when "Practice session" is off.
+                        </div>
+                    </div>
+                    <div class="wrap table" data-cols="2">
+                        <div>
+                            <div class="middle">Engine strength</div>
+                        </div>
+                        <div>
+                            <input type="number" class="depth" value="4" step="1" min="1">
+                        </div>
+                    </div>
+                    <div class="wrap table" data-cols="2">
+                        <div>
+                            <div class="middle">Lines</div>
+                        </div>
+                        <div><input type="number" class="lines" value="3" step="1" min="1"></div>
+                    </div>
+                    <div class="wrap">
+                        <button>Self-play</button>
+                    </div>
+                </div>
+                <div class="tab-content" data-for="annotate">
+                    <div class="wrap">
+                        Annotation
+                        <div class="table" data-cols="6">
+                            <button class="annotation-btn" data-for="!!">!!</button>
+                            <button class="annotation-btn" data-for="!">!</button>
+                            <button class="annotation-btn" data-for="!?">!?</button>
+                            <button class="annotation-btn" data-for="?!">?!</button>
+                            <button class="annotation-btn" data-for="?">?</button>
+                            <button class="annotation-btn" data-for="??">??</button>
+                        </div>
+                    </div>
+                    <label>
+                        <div class="wrap">
+                            Comment
+                            <textarea placeholder="Write here..." rows="3" class="comment"
+                                spellcheck="false"></textarea>
+                        </div>
+                    </label>
+                </div>
+                <div class="tab-content" data-for="info">
+                    <label>
+                        <div class="wrap table" data-cols="2">
+                            <div>
+                                <div class="middle">Event</div>
+                            </div>
+                            <div><input type="text" class="event"></div>
+                        </div>
+                    </label>
+                    <label>
+                        <div class="wrap table" data-cols="2">
+                            <div>
+                                <div class="middle">Site</div>
+                            </div>
+                            <div><input type="text" class="site"></div>
+                        </div>
+                    </label>
+                    <label>
+                        <div class="wrap table" data-cols="2">
+                            <div>
+                                <div class="middle">Date</div>
+                            </div>
+                            <div><input type="date" class="date"></div>
+                        </div>
+                    </label>
+                    <label>
+                        <div class="wrap table" data-cols="2">
+                            <div>
+                                <div class="middle">Round</div>
+                            </div>
+                            <div><input type="text" class="round"></div>
+                        </div>
+                    </label>
+                    <div class="wrap">
+                        <div class="table" data-cols="3">
+                            <div></div>
+                            <div>Sente</div>
+                            <div>Gote</div>
+                            <div>
+                                <div class="middle">Name</div>
+                            </div>
+                            <div><input type="text" class="name sente"></div>
+                            <div><input type="text" class="name gote"></div>
+                            <div>
+                                <div class="middle">Elo</div>
+                            </div>
+                            <div><input type="text" class="elo sente"></div>
+                            <div><input type="text" class="elo gote"></div>
+                        </div>
+                    </div>
+                    <label>
+                        <div class="wrap table" data-cols="2">
+                            <div>
+                                <div class="middle">Result</div>
+                            </div>
+                            <div>
+                                <select class="result">
+                                    <option selected value="*">*</option>
+                                    <option value="1-0">1-0</option>
+                                    <option value="0-1">0-1</option>
+                                    <option value="1/2-1/2">1/2-1/2</option>
+                                </select>
+                            </div>
+                        </div>
+                    </label>
+                    <div class="wrap">
+                        PGN Preview
+                        <textarea class="pgn-preview mono" rows="9" spellcheck="false">[Game "Pokemon Battle Chess"]
+[Event ""]
+[Site ""]
+[Date ""]
+[Round ""]
+[Sente ""]
+[Gote ""]
+[SenteElo ""]
+[GoteElo ""]
+[Result "*"]
+[Variant "Standard"]
+
+*</textarea>
+                        <button class="save-pgn">Save as PGN</button>
+                    </div>
+                </div>
+                <div class="tab-content" data-for="settings">
+                    <div class="wrap table" data-cols="2">
+                        <div>
+                            <div class="middle">Language</div>
+                        </div>
+                        <select class="language">
+                            <option value="en">English</option>
+                            <option value="zh"></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="notation-container side-section">
+                <div class="notation"></div>
+                <div class="nav table" data-cols="4">
+                    <button class="nav-init">Init</button>
+                    <button class="nav-prev">Prev</button>
+                    <button class="nav-next">Next</button>
+                    <button class="nav-last">Last</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/mecha-ui/mecha-ui.js"></script>
+    <script src="js/coord.js"></script>
+    <script src="js/piece.js"></script>
+    <script src="js/kifu.js"></script>
+    <script src="js/board.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/translation.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/engine/engine.js"></script>
+    <script src="js/enginemgr.js"></script>
+    <script src="js/script.js"></script>
+</body>
+
+</html>
